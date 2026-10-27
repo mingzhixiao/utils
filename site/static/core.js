@@ -514,6 +514,9 @@ function init() {
   bindWordPdfActions();
   bindPdfToImageActions();
   bindCsvActions();
+  if (typeof bindCoordActions === "function") {
+    bindCoordActions();
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);

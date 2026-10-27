@@ -22,6 +22,7 @@ The shared page lives under `site/`, so the extension and the website always use
 - Elasticsearch tools: Console output, bash cURL, PowerShell cURL, and bulk helpers
 - Office tools: extract embedded images from Excel / Word, download individually or as ZIP
 - Document conversion: convert `.docx` / `.docm` to PDF locally and download; convert PDF pages to PNG / JPEG images (single page download or ZIP, multiple clarity options)
+- Coordinate conversion: high-precision single & batch mutual conversion between GCJ-02 (Mars), WGS-84 (Earth/GPS), and BD-09 (Baidu) with reference chart
 
 ## Project Structure
 
@@ -46,9 +47,11 @@ The shared page lives under `site/`, so the extension and the website always use
 │  │  ├─ http-form.js     # HTTP form to cURL
 │  │  ├─ array.js         # array format conversion
 │  │  ├─ tsv-json.js       # tab-separated table → JSON
+│  │  ├─ csv-tool.js       # CSV table viewer & exporter
 │  │  ├─ excel.js          # Office image extraction
 │  │  ├─ word-pdf.js      # Word to PDF
 │  │  ├─ pdf-to-image.js  # PDF to PNG / JPEG images
+│  │  ├─ coord-tool.js    # GCJ-02 / WGS-84 / BD-09 coordinate conversion
 │  │  └─ theme-init.js    # early theme setup (no flash)
 │  ├─ styles.css
 │  ├─ vendor/             # third-party libs, loaded on demand (jspdf, jszip, mammoth, html2canvas, pdf(.worker).min.js, marked, highlight.min.js)

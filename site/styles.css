@@ -4094,3 +4094,301 @@ th.has-filter {
   border-color: var(--color-danger) !important;
 }
 
+/* =========================================================
+ * Coordinate System Conversion Tool (坐标系转换)
+ * ========================================================= */
+
+.coord-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coord-res-card {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--overlay-subtle);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.coord-res-card:hover {
+  border-color: var(--accent);
+  background: var(--card-bg);
+}
+
+.coord-res-card.is-source {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.coord-res-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.coord-res-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.coord-res-sys {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.coord-res-desc {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.coord-res-values {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.coord-val-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+}
+
+.coord-val-pill code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.coord-res-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coord-action-link {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  color: var(--muted);
+  text-decoration: none;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.coord-action-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.coord-notice-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--overlay-subtle);
+  border: 1px dashed var(--border);
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.coord-notice-box svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.coord-notice-box strong {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.coord-empty-state {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+  background: var(--overlay-subtle);
+}
+
+.coord-error-state {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+/* 标签样式 */
+.coord-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.coord-tag.source-tag {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--panel-bg);
+}
+
+.coord-tag.tag-wgs {
+  color: #0d9488;
+  border-color: rgba(13, 148, 136, 0.35);
+  background: rgba(13, 148, 136, 0.1);
+}
+
+.coord-tag.tag-gcj {
+  color: var(--accent);
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+}
+
+.coord-tag.tag-bd {
+  color: #ea580c;
+  border-color: rgba(234, 88, 12, 0.35);
+  background: rgba(234, 88, 12, 0.1);
+}
+
+.coord-tag.tag-cgcs {
+  color: #8b5cf6;
+  border-color: rgba(139, 92, 246, 0.35);
+  background: rgba(139, 92, 246, 0.1);
+}
+
+/* 批量表格与对照表格 */
+.coord-batch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.coord-batch-stat {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.coord-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  max-height: 480px;
+}
+
+.coord-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.coord-table th {
+  position: sticky;
+  top: 0;
+  background: var(--overlay-subtle);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+
+.coord-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.coord-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.coord-table tbody tr:hover {
+  background: var(--overlay-subtle);
+}
+
+.coord-td-idx {
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+.coord-td-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.coord-td-res {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.coord-row-err td {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.coord-td-err {
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+.coord-table.ref-mode td {
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+.coord-algo-card {
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--overlay-subtle);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 680px) {
+  .coord-res-card {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .coord-res-actions {
+    justify-content: flex-start;
+  }
+}
+
+

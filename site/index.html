@@ -192,6 +192,17 @@
           </div>
           <span class="chip-desc">Word→PDF、PDF→图片</span>
         </button>
+        <button class="panel-chip" data-panel="coordSection" type="button">
+          <div class="chip-lead">
+            <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span class="chip-title">坐标系转换</span>
+          </div>
+          <span class="chip-desc">WGS-84、GCJ-02、BD-09 互转</span>
+        </button>
         <a class="panel-chip panel-link" href="md-index.html">
           <div class="chip-lead">
             <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -1878,6 +1889,210 @@
           </div>
         </div>
       </section>
+
+      <section class="tool-panel" id="coordSection" data-panel-title="坐标系转换"
+        data-panel-description="GCJ-02 火星坐标、WGS-84 地球坐标、BD-09 百度坐标单点与批量互转。">
+        <div class="section-banner">
+          <div>
+            <p class="panel-kicker">Coordinates</p>
+            <h3>坐标系转换工具</h3>
+            <p class="section-text">支持 GCJ-02（高德/腾讯）、WGS-84（GPS/OSM）、BD-09（百度）单点与批量精准互转，提供收敛精度优于 0.1 毫米的反解算法与地图对照。</p>
+          </div>
+          <div class="section-tags">
+            <span>GCJ-02</span>
+            <span>WGS-84</span>
+            <span>BD-09</span>
+            <span>批量转换</span>
+          </div>
+        </div>
+
+        <div class="section-tabs" data-subtab-group="coord">
+          <button class="section-tab active" data-subtab-target="coordSinglePane" type="button">单点转换</button>
+          <button class="section-tab" data-subtab-target="coordBatchPane" type="button">批量转换</button>
+          <button class="section-tab" data-subtab-target="coordRefPane" type="button">常见地图对照</button>
+        </div>
+
+        <div class="subpanel-stack">
+          <!-- 单点转换 -->
+          <div class="subpanel active" id="coordSinglePane">
+            <div class="split-workbench">
+              <article class="card workspace-pane">
+                <div class="card-header">
+                  <h3>输入坐标</h3>
+                  <span class="info-badge" id="coordCurrentSysHint">WGS-84</span>
+                </div>
+                <div class="field-row">
+                  <span class="field-label" style="font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block;">源坐标系</span>
+                  <div class="mode-switch">
+                    <button class="mode-pill active" data-coord-sys="wgs84" type="button">WGS-84 (地球)</button>
+                    <button class="mode-pill" data-coord-sys="gcj02" type="button">GCJ-02 (火星)</button>
+                    <button class="mode-pill" data-coord-sys="bd09" type="button">BD-09 (百度)</button>
+                  </div>
+                </div>
+
+                <div class="field-grid" style="margin-top: 14px;">
+                  <label>
+                    <span>经度 (Lng)</span>
+                    <input id="coordSingleLng" type="text" inputmode="decimal" placeholder="例如 116.391200" value="116.391200" autocomplete="off" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>纬度 (Lat)</span>
+                    <input id="coordSingleLat" type="text" inputmode="decimal" placeholder="例如 39.907300" value="39.907300" autocomplete="off" spellcheck="false" />
+                  </label>
+                </div>
+
+                <div class="action-row" style="margin-top: 14px;">
+                  <button class="secondary" data-action="fillCoordBeijing" type="button">北京示例</button>
+                  <button class="secondary" data-action="fillCoordShanghai" type="button">上海示例</button>
+                  <button class="secondary" data-action="fillCoordGuangzhou" type="button">广州示例</button>
+                  <button class="secondary" data-action="fillCoordShenzhen" type="button">深圳示例</button>
+                  <button class="secondary" data-action="swapCoordLatLng" type="button">互换经纬度</button>
+                  <button class="secondary" data-action="clearSingleCoord" type="button">清空</button>
+                </div>
+                <p class="helper-text">提示：支持直接在经度框粘贴「116.404, 39.915」或空格分隔坐标，将自动拆分为经度和纬度。</p>
+              </article>
+
+              <article class="card workspace-pane">
+                <div class="card-header">
+                  <h3>转换结果</h3>
+                  <span class="info-badge">实时反解</span>
+                </div>
+                <div id="coordSingleResults" class="coord-results-list"></div>
+                <div class="coord-notice-box">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <span id="coordOffsetNotice">火星坐标 (GCJ-02) 相对原始地球坐标 (WGS-84) 偏移量计算中...</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 批量转换 -->
+          <div class="subpanel" id="coordBatchPane">
+            <article class="card">
+              <div class="card-header">
+                <h3>批量坐标转换</h3>
+                <span class="info-badge">多行解析</span>
+              </div>
+              <div class="field-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 14px;">
+                <label>
+                  <span>源坐标系</span>
+                  <select id="coordBatchFrom">
+                    <option value="wgs84" selected>WGS-84 (GPS/原始)</option>
+                    <option value="gcj02">GCJ-02 (高德/腾讯)</option>
+                    <option value="bd09">BD-09 (百度)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>目标坐标系</span>
+                  <select id="coordBatchTo">
+                    <option value="gcj02" selected>GCJ-02 (高德/腾讯)</option>
+                    <option value="wgs84">WGS-84 (GPS/原始)</option>
+                    <option value="bd09">BD-09 (百度)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>坐标输入顺序</span>
+                  <select id="coordBatchOrder">
+                    <option value="lnglat" selected>经度, 纬度 (Lng, Lat)</option>
+                    <option value="latlng">纬度, 经度 (Lat, Lng)</option>
+                  </select>
+                </label>
+              </div>
+
+              <textarea id="coordBatchInput" class="workbench-input" style="min-height: 160px;" placeholder="每行一条坐标，支持逗号、分号或空格分隔，例如：&#10;116.391200, 39.907300&#10;121.473701, 31.230416&#10;113.324520, 23.106470"></textarea>
+
+              <div class="action-row" style="margin-top: 14px;">
+                <button data-action="runBatchCoord" type="button">开始转换</button>
+                <button class="secondary" data-action="fillBatchCoordSample" type="button">填入示例数据</button>
+                <button class="secondary" data-action="clearBatchCoord" type="button">清空输入</button>
+              </div>
+
+              <div id="coordBatchOutput" style="margin-top: 20px;"></div>
+            </article>
+          </div>
+
+          <!-- 常见地图对照 -->
+          <div class="subpanel" id="coordRefPane">
+            <article class="card">
+              <div class="card-header">
+                <h3>常见地图平台与坐标系对照表</h3>
+                <span class="info-badge">参考指南</span>
+              </div>
+              <div class="coord-table-scroll">
+                <table class="coord-table ref-mode">
+                  <thead>
+                    <tr>
+                      <th style="width: 28%;">地图 / 服务平台</th>
+                      <th style="width: 22%;">使用坐标系</th>
+                      <th>特性说明与工程建议</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>高德地图 (Amap)</strong></td>
+                      <td><span class="coord-tag tag-gcj">GCJ-02</span></td>
+                      <td>Web JS API、移动端 SDK、坐标拾取器均使用 GCJ-02。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>腾讯地图</strong></td>
+                      <td><span class="coord-tag tag-gcj">GCJ-02</span></td>
+                      <td>微信内置地图小程序、腾讯位置服务 API 均采用 GCJ-02。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>百度地图</strong></td>
+                      <td><span class="coord-tag tag-bd">BD-09</span></td>
+                      <td>百度私有坐标系，基于 GCJ-02 进行二次非线性偏移加密。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Google 地图（中国境内）</strong></td>
+                      <td><span class="coord-tag tag-gcj">GCJ-02</span></td>
+                      <td>受中国测绘法规约束，境内道路与卫星图均对齐至 GCJ-02。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Google 地图（境外）</strong></td>
+                      <td><span class="coord-tag tag-wgs">WGS-84</span></td>
+                      <td>境外不施加任何偏移，与标准 GPS 原始经纬度一致。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>OpenStreetMap / Mapbox</strong></td>
+                      <td><span class="coord-tag tag-wgs">WGS-84</span></td>
+                      <td>开源地图底图与切片投影均直接基于 WGS-84。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>天地图 (国家地理信息公共服务平台)</strong></td>
+                      <td><span class="coord-tag tag-cgcs">CGCS2000</span></td>
+                      <td>国家大地坐标系，与 WGS-84 在民用工程中差异在厘米级，通常视为等同。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>苹果地图（中国区）</strong></td>
+                      <td><span class="coord-tag tag-gcj">GCJ-02</span></td>
+                      <td>中国境内由高德地图提供测绘底层支持，使用 GCJ-02。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>GPS 硬件 / 北斗芯片终端</strong></td>
+                      <td><span class="coord-tag tag-wgs">WGS-84</span></td>
+                      <td>卫星芯片原生输出定位数据；标注在国内商用地图需先转换为 GCJ-02 或 BD-09。</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="coord-algo-card" style="margin-top: 18px;">
+                <h4 style="margin: 0 0 8px 0; font-size: 14px; color: var(--text);">算法原理与精度保证</h4>
+                <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: var(--muted); line-height: 1.8;">
+                  <li><strong>正向偏移 (WGS-84 → GCJ-02)：</strong>采用国测局公布的高阶克拉索夫斯基椭球级数展开式计算。</li>
+                  <li><strong>反向解算 (GCJ-02 → WGS-84)：</strong>采用牛顿切线迭代法反解，经纬度收敛精度达 <code>1e-11°</code>（约合地表 0.1 毫米以内）。</li>
+                  <li><strong>境外坐标穿透：</strong>严格限定中国测绘范围（经度 73.66° ~ 135.05°，纬度 3.86° ~ 53.55°），境外点不施加偏移。</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
     <div id="toast" class="toast"></div>
@@ -1899,6 +2114,7 @@
   <script src="static/excel.js" defer></script>
   <script src="static/word-pdf.js" defer></script>
   <script src="static/pdf-to-image.js" defer></script>
+  <script src="static/coord-tool.js" defer></script>
 </body>
 
 </html>
