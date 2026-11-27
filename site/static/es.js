@@ -71,6 +71,108 @@ function buildEsDocument(record, source, fallbackId, idField, sourceFields) {
 }
 
 
+const ES_READONLY_INDEX_SETTINGS = new Set([
+  "provided_name",
+  "creation_date",
+  "uuid",
+  "version",
+  "history",
+  "verified_before_close",
+]);
+
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+
+function isEsIndexMetaEntry(value) {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    isPlainObject(value.mappings) ||
+    isPlainObject(value.settings) ||
+    isPlainObject(value.aliases)
+  );
+}
+
+
+function isEsIndexDefinition(input) {
+  if (!isPlainObject(input)) {
+    return false;
+  }
+  if ((input.hits && Array.isArray(input.hits.hits)) || "_source" in input) {
+    return false;
+  }
+  const entries = Object.entries(input);
+  if (entries.length > 0 && entries.every(([, value]) => isEsIndexMetaEntry(value))) {
+    return true;
+  }
+  return isEsIndexMetaEntry(input);
+}
+
+
+function cleanEsIndexSettings(rawSettings) {
+  if (!isPlainObject(rawSettings)) {
+    return null;
+  }
+  const cleaned = {};
+  if (isPlainObject(rawSettings.index)) {
+    Object.entries(rawSettings.index).forEach(([key, value]) => {
+      if (!ES_READONLY_INDEX_SETTINGS.has(key)) {
+        cleaned[key] = value;
+      }
+    });
+  }
+  Object.entries(rawSettings).forEach(([key, value]) => {
+    if (key !== "index" && !ES_READONLY_INDEX_SETTINGS.has(key)) {
+      cleaned[key] = value;
+    }
+  });
+  return Object.keys(cleaned).length ? cleaned : null;
+}
+
+
+function buildEsCreateIndexBody(meta) {
+  const body = {};
+  const cleanedSettings = cleanEsIndexSettings(meta.settings);
+  if (cleanedSettings) {
+    body.settings = cleanedSettings;
+  }
+  if (isPlainObject(meta.mappings) && Object.keys(meta.mappings).length) {
+    body.mappings = meta.mappings;
+  }
+  if (isPlainObject(meta.aliases) && Object.keys(meta.aliases).length) {
+    body.aliases = meta.aliases;
+  }
+  return body;
+}
+
+
+function normalizeEsIndexDefinitions(input) {
+  if (!isPlainObject(input)) {
+    throw new Error("当前输入不是 ES 索引结构（需包含 mappings / settings / aliases）");
+  }
+  const entries = Object.entries(input);
+  if (entries.length > 0 && entries.every(([, value]) => isEsIndexMetaEntry(value))) {
+    return entries.map(([indexName, meta]) => ({
+      index: indexName,
+      body: buildEsCreateIndexBody(meta),
+    }));
+  }
+  if (isEsIndexMetaEntry(input)) {
+    return [
+      {
+        index: "",
+        body: buildEsCreateIndexBody(input),
+      },
+    ];
+  }
+  throw new Error("当前输入不是 ES 索引结构（需包含 mappings / settings / aliases）");
+}
+
+
 function normalizeEsDocuments(input, idField, sourceFields) {
   if (Array.isArray(input)) {
     return input.map((item, index) =>
@@ -127,6 +229,7 @@ const esModeLabels = {
   bulkIndex: "Bulk Index",
   bulkUpdate: "Bulk Update",
   bulkDelete: "Bulk Delete",
+  createIndex: "Create Index",
 };
 
 
@@ -294,6 +397,25 @@ function buildEsPowerShellCurlOutput(documents, mode, targetIndexName, baseUrl) 
 }
 
 
+function buildEsCreateIndexOutput(definitions, targetIndexName, outputStyle, baseUrl) {
+  const rootUrl = normalizeBaseUrl(baseUrl);
+  return definitions
+    .map((item) => {
+      const indexName = targetIndexName || item.index || "your_index";
+      const encodedIndex = encodeEsPathSegment(indexName);
+      const bodyText = JSON.stringify(item.body, null, 2);
+      if (outputStyle === "curl") {
+        return buildCurlRequest("PUT", `${rootUrl}/${encodedIndex}`, bodyText);
+      }
+      if (outputStyle === "curlPowerShell") {
+        return buildPowerShellCurlRequest("PUT", `${rootUrl}/${encodedIndex}`, bodyText);
+      }
+      return `PUT /${encodedIndex}\n${bodyText}`;
+    })
+    .join("\n\n");
+}
+
+
 function buildEsOutput(documents, mode, targetIndexName, outputStyle, baseUrl) {
   if (outputStyle === "curl") {
     return buildEsCurlOutput(documents, mode, targetIndexName, baseUrl);
@@ -318,11 +440,29 @@ function bindEsActions() {
         return;
       }
       const input = safeJsonParse(raw);
-      const mode = $("esMode").value;
+      let mode = $("esMode").value;
       const outputStyle = $("esOutputStyle").value;
+      const targetIndexName = $("esIndexName").value.trim();
+      const baseUrl = $("esBaseUrl").value.trim();
+
+      if (mode === "createIndex" || isEsIndexDefinition(input)) {
+        if (mode !== "createIndex") {
+          mode = "createIndex";
+          $("esMode").value = "createIndex";
+        }
+        const definitions = normalizeEsIndexDefinitions(input);
+        const output = buildEsCreateIndexOutput(definitions, targetIndexName, outputStyle, baseUrl);
+        setOutput("esOutput", output);
+        updateEsOutputMeta(definitions, output);
+        showToast(
+          `已生成 ${definitions.length} 条建索引语句，格式：${esOutputStyleLabels[outputStyle] || "Kibana Console"}`
+        );
+        return;
+      }
+
       const sourceFields = mode === "bulkDelete" ? [] : parseFieldList($("esSourceFields").value);
       const documents = normalizeEsDocuments(input, $("esIdField").value.trim(), sourceFields);
-      const output = buildEsOutput(documents, mode, $("esIndexName").value.trim(), outputStyle, $("esBaseUrl").value.trim());
+      const output = buildEsOutput(documents, mode, targetIndexName, outputStyle, baseUrl);
       setOutput("esOutput", output);
       updateEsOutputMeta(documents, output);
       showToast(

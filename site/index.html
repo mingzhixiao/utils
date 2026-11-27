@@ -1634,7 +1634,7 @@
             <div class="card-header">
               <h3>查询结果输入</h3>
             </div>
-            <textarea id="esInput" placeholder='粘贴 ES 查询结果 JSON，例如 hits.hits、数组文档或单条 _source 文档'></textarea>
+            <textarea id="esInput" placeholder='粘贴 ES 查询结果 JSON（hits.hits、数组、单条 _source）或 GET /index 索引结构'></textarea>
             <div class="field-grid">
               <label>
                 <span>目标索引名</span>
@@ -1648,6 +1648,7 @@
                   <option value="bulkIndex">Bulk Index</option>
                   <option value="bulkUpdate">Bulk Update</option>
                   <option value="bulkDelete">Bulk Delete</option>
+                  <option value="createIndex">Create Index (建索引)</option>
                 </select>
               </label>
             </div>
@@ -1682,7 +1683,7 @@
             <div class="action-row">
               <button data-action="convertEsData" type="button">生成 API 语句</button>
             </div>
-            <p class="helper-text">支持数组、<code>hits.hits</code>、单条文档；可只保留指定字段，并输出
+            <p class="helper-text">支持数组、<code>hits.hits</code>、单条文档，以及 <code>GET /index</code> 索引结构转建索引语句（自动剔除 <code>uuid</code>、<code>creation_date</code> 等只读系统字段）；可只保留指定字段，并输出
               <code>Kibana Console</code>、<code>cURL (bash)</code> 或 <code>cURL (PowerShell)</code>。
             </p>
           </article>
